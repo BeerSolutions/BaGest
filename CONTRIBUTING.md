@@ -12,7 +12,7 @@ If you want to run from BaGest's source code:
 
 ## Pull requests
 
-A pull request from a fork whose CI checks are failing and which has had no activity for 14 days is closed automatically. You can reopen it, or open a new one, once the checks pass.
+A pull request from a fork whose CI checks are failing and which has had no activity for 14 days is closed automatically. Once the checks pass, push a fix and ask a maintainer to reopen it, or open a new pull request. Maintainers can exempt a pull request from this by adding the `keep-open` label.
 
 [Code of conduct]: CODE_OF_CONDUCT.md
 [.NET SDK]: https://www.microsoft.com/net/download

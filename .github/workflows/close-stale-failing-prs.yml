@@ -43,11 +43,12 @@ jobs:
             const { owner, repo } = context.repo;
             const manual = process.env.EVENT_NAME === 'workflow_dispatch';
             const dryRun = manual && process.env.INPUT_DRY_RUN !== 'false';
-            const days = manual ? Number(process.env.INPUT_DAYS || '14') : 14;
-            if (!Number.isFinite(days) || days < 0) {
+            const rawDays = manual ? (process.env.INPUT_DAYS || '14').trim() : '14';
+            if (!/^\d+$/.test(rawDays)) {
               core.setFailed(`Invalid days value: ${process.env.INPUT_DAYS}`);
               return;
             }
+            const days = Number(rawDays);
 
             const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
             const trusted = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
@@ -55,7 +56,7 @@ jobs:
             const guide = `https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md#pull-requests`;
             const comment =
               `Closing this pull request because its CI checks have been failing with no activity for ${days} days. ` +
-              `See [CONTRIBUTING.md](${guide}). Feel free to reopen it once the checks pass.`;
+              `See [CONTRIBUTING.md](${guide}). Once the checks pass, push a fix and ask a maintainer to reopen it, or open a new pull request.`;
 
             const hasFailingChecks = async (sha) => {
               const runs = await github.paginate(github.rest.checks.listForRef, {
@@ -79,7 +80,7 @@ jobs:
             const rows = [];
             for (const pr of pulls) {
               const decide = async () => {
-                if (pr.head.repo?.full_name === `${owner}/${repo}`) {
+                if (pr.head.repo?.id === pr.base.repo.id) {
                   return ['skip', 'head branch is in this repository'];
                 }
                 if (trusted.has(pr.author_association)) {
@@ -102,12 +103,16 @@ jobs:
               try {
                 [action, reason] = await decide();
                 if (action === 'close' && !dryRun) {
-                  await github.rest.issues.createComment({
-                    owner, repo, issue_number: pr.number, body: comment,
-                  });
                   await github.rest.pulls.update({
                     owner, repo, pull_number: pr.number, state: 'closed',
                   });
+                  try {
+                    await github.rest.issues.createComment({
+                      owner, repo, issue_number: pr.number, body: comment,
+                    });
+                  } catch (error) {
+                    core.warning(`#${pr.number}: closed, but commenting failed: ${error.message}`);
+                  }
                 }
               } catch (error) {
                 action = 'error';
