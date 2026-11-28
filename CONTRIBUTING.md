@@ -10,6 +10,10 @@ If you want to run from BaGest's source code:
 4. Start the service with `dotnet run`
 5. Open the URL `http://localhost:5000/v3/index.json` in your browser
 
+## Pull requests
+
+A pull request from a fork whose CI checks are failing and which has had no activity for 14 days is closed automatically. You can reopen it, or open a new one, once the checks pass.
+
 [Code of conduct]: CODE_OF_CONDUCT.md
 [.NET SDK]: https://www.microsoft.com/net/download
 [Node.js]: https://nodejs.org/
