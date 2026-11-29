@@ -40,7 +40,7 @@ public class SearchResult
     /// The URL of the matched package's icon.
     /// </summary>
     [JsonPropertyName("iconUrl")]
-    public string IconUrl { get; set; }
+    public string IconUrl { get; set; } = null;
 
     /// <summary>
     /// The URL of the matched package's license.
