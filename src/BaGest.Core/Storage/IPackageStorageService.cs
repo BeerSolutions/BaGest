@@ -62,6 +62,15 @@ public interface IPackageStorageService
     Task<Stream> GetIconStreamAsync(string id, NuGetVersion version, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Retrieve a package's license stream.
+    /// </summary>
+    /// <param name="id">The package's id.</param>
+    /// <param name="version">The package's version.</param>
+    /// <param name="cancellationToken"></param>
+    /// <returns>The package's license stream.</returns>
+    Task<Stream> GetLicenseStreamAsync(string id, NuGetVersion version, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Remove a package's content from storage. This operation SHOULD succeed
     /// even if the package does not exist.
     /// </summary>

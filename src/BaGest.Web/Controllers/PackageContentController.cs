@@ -108,4 +108,24 @@ public class PackageContentController : Controller
 
         return File(iconStream, "image/xyz");
     }
+
+    public async Task<IActionResult> DownloadLicenseAsync(string id, string version, CancellationToken cancellationToken)
+    {
+        if (!NuGetVersion.TryParse(version, out var nugetVersion))
+        {
+            return NotFound();
+        }
+
+        var licenseStream = await _content.GetPackageLicenseStreamOrNullAsync(id, nugetVersion, cancellationToken);
+        if (licenseStream == null)
+        {
+            return NotFound();
+        }
+        // MIME-Type anhand der tatsächlichen License-Datei bestimmen.
+        var contentType = await _content.GetPackageLicenseContentTypeAsync(id, nugetVersion, cancellationToken);
+
+        Response.Headers.ContentDisposition = "inline";
+
+        return File(licenseStream, contentType, fileDownloadName: "LICENSE.txt", enableRangeProcessing: true);
+    }
 }

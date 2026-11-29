@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -78,6 +79,26 @@ public interface IPackageContentService
     /// The package's icon stream, or null if the package or icon does not exist. The stream may not be seekable.
     /// </returns>
     Task<Stream> GetPackageIconStreamOrNullAsync(
+        string id,
+        NuGetVersion version,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Download a package's license, or null if the package or license does not exist.
+    /// </summary>
+    /// <param name="id">The package id.</param>
+    /// <param name="version">The package's version.</param>
+    /// <param name="cancellationToken">A token to cancel the task.</param>
+    /// <returns>
+    /// The package's license stream, or null if the package or license does not exist. The stream may not be seekable.
+    /// </returns>
+    Task<Stream> GetPackageLicenseStreamOrNullAsync(
+        string id,
+        NuGetVersion version,
+        CancellationToken cancellationToken);
+
+    //TODO Summary
+    Task<string> GetPackageLicenseContentTypeAsync(
         string id,
         NuGetVersion version,
         CancellationToken cancellationToken);

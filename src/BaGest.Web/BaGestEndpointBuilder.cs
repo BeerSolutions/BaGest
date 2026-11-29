@@ -139,5 +139,10 @@ public class BaGestEndpointBuilder
             name: Routes.PackageDownloadIconRouteName,
             pattern: "v3/package/{id}/{version}/icon",
             defaults: new { controller = "PackageContent", action = "DownloadIcon" });
+            
+        endpoints.MapControllerRoute(
+            name: Routes.PackageDownloadLicenseRouteName,
+            pattern: "v3/package/{id}/{version}/license",
+            defaults: new { controller = "PackageContent", action = "DownloadLicense" });
     }
 }

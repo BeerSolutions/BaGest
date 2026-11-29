@@ -101,4 +101,11 @@ public interface IUrlGenerator
     /// <param name="id">The package's ID</param>
     /// <param name="version">The package's version</param>
     string GetPackageIconDownloadUrl(string id, NuGetVersion version);
+    
+    /// <summary>
+    /// Get the URL to download a package license.
+    /// </summary>
+    /// <param name="id">The package's ID</param>
+    /// <param name="version">The package's version</param>
+    string GetPackageLicenseDownloadUrl(string id, NuGetVersion version);
 }

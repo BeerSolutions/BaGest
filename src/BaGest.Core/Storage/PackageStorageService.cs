@@ -180,6 +180,11 @@ public class PackageStorageService : IPackageStorageService
         return await GetStreamAsync(id, version, IconPath, cancellationToken);
     }
 
+    public async Task<Stream> GetLicenseStreamAsync(string id, NuGetVersion version, CancellationToken cancellationToken)
+    {
+        return await GetStreamAsync(id, version, LicensePath, cancellationToken);
+    }
+
     public async Task DeleteAsync(string id, NuGetVersion version, CancellationToken cancellationToken)
     {
         var lowercasedId = id.ToLowerInvariant();

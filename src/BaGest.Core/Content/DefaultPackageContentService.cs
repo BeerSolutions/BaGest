@@ -88,4 +88,32 @@ public class DefaultPackageContentService : IPackageContentService
 
         return await _storage.GetIconStreamAsync(id, version, cancellationToken);
     }
+    
+    public async Task<Stream> GetPackageLicenseStreamOrNullAsync(string id, NuGetVersion version, CancellationToken cancellationToken = default)
+    {
+        var package = await _packages.FindPackageOrNullAsync(id, version, cancellationToken);
+        if (package == null || package.LicenseFile == null)
+        {
+            return null;
+        }
+
+        return await _storage.GetLicenseStreamAsync(id, version, cancellationToken);
+    }
+
+    public async Task<string> GetPackageLicenseContentTypeAsync(string id, NuGetVersion version, CancellationToken cancellationToken = default)
+    {
+        var package = await _packages.FindPackageOrNullAsync(id, version, cancellationToken);
+        if (package == null || package.LicenseFile == null)
+        {
+            return null;
+        }
+
+        return Path.GetExtension(package.LicenseFile).ToLowerInvariant() switch
+        {
+            ".txt" => "text/plain",
+            ".md"  => "text/markdown",
+            _      => null
+        };
+    }
+
 }
