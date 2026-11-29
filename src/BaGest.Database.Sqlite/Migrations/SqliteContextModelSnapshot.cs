@@ -75,6 +75,12 @@ namespace BaGest.Database.Sqlite.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("LicenseExpression")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LicenseFile")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("LicenseUrl")
                         .HasMaxLength(4000)
                         .HasColumnType("TEXT");
