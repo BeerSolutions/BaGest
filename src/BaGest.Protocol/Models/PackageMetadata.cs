@@ -70,6 +70,12 @@ public class PackageMetadata
     /// </summary>
     [JsonPropertyName("licenseUrl")]
     public string LicenseUrl { get; set; }
+    
+    /// <summary>
+    /// The SPDX license expression of the package.
+    /// </summary>
+    [JsonPropertyName("licenseExpression")]
+    public string LicenseExpression { get; set; }
 
     /// <summary>
     /// Whether the package is listed in search results.

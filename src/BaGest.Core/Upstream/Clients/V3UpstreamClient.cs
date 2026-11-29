@@ -110,6 +110,7 @@ public class V3UpstreamClient : IUpstreamClient
             Title = metadata.Title,
             IconUrl = ParseUri(metadata.IconUrl),
             LicenseUrl = ParseUri(metadata.LicenseUrl),
+            LicenseExpression = metadata.LicenseExpression,
             ProjectUrl = ParseUri(metadata.ProjectUrl),
             PackageTypes = new List<PackageType>(),
             RepositoryUrl = null,
