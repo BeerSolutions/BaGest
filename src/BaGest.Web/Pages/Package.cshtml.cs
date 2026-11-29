@@ -71,7 +71,11 @@ public class PackageModel : PageModel
 
     public HtmlString ParsedLicenseFile { get; private set; }
 
+<<<<<<< HEAD
     public string IconUrl { get; private set; } = null;
+=======
+    public string IconUrl { get; private set; }
+>>>>>>> e9eae12 (Add license handling to package content and routes)
     public string LicenseExpressionUrl { get; private set; }
     public string LicenseFileUrl { get; private set; }
     public string LicenseUrl { get; private set; }
@@ -137,7 +141,7 @@ public class PackageModel : PageModel
             ParsedLicenseFile = await GetLicenseHtmlStringOrNullAsync(Package.Id, packageVersion, cancellationToken);
         }
         LicenseUrl = Package.LicenseUrlString;
-
+        
         PackageDownloadUrl = _url.GetPackageDownloadUrl(Package.Id, packageVersion);
     }
 
@@ -284,6 +288,7 @@ public class PackageModel : PageModel
         await using var licenseStream = await _content.GetPackageLicenseStreamOrNullAsync(packageId, packageVersion, cancellationToken);
         if (licenseStream == null) return null;
 
+<<<<<<< HEAD
         var contentType = await _content.GetPackageLicenseContentTypeAsync(packageId, packageVersion, cancellationToken);
         if (contentType == null)
         {
@@ -298,6 +303,13 @@ public class PackageModel : PageModel
             "text/plain" => $"<pre>{WebUtility.HtmlEncode(license)}</pre>",
             _ => null
         };
+=======
+        using var reader = new StreamReader(licenseStream);
+        var license = await reader.ReadToEndAsync(cancellationToken);
+
+        var licenseHtml = Markdown.ToHtml(license, MarkdownPipeline);
+
+>>>>>>> e9eae12 (Add license handling to package content and routes)
         return new HtmlString(licenseHtml);
     }
 
