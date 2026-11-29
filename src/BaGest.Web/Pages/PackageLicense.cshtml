@@ -1,0 +1,175 @@
+@page "/packages/{id}/{version}/license"
+@model PackageModel
+
+@{
+    ViewData["Title"] = Model.Found
+        ? Model.Package.Id + " " + Model.Package.NormalizedVersionString
+        : Model.Package.Id;
+}
+
+@if (!Model.Found)
+{
+    <div>
+        <h2>Oops, package not found...</h2>
+        <p>Could not find package '@Model.Package.Id'.</p>
+        <p>You can try searching on <a href="https://www.nuget.org/packages?q=@Uri.EscapeDataString(Model.Package.Id)" target="_blank" rel="noopener noreferrer">nuget.org</a> package.</p>
+        <p>Think there's a problem? Consider taking a look at our <a href="https://beersolutions.github.io/BaGest/docs" target="_blank" rel="noopener noreferrer">documentation</a> or asking for help on our <a href="https://github.com/BeerSolutions/BaGest/issues" target="_blank" rel="noopener noreferrer">GitHub project</a></p>
+    </div>
+}
+else
+{
+    <div class="row display-package">
+        <aside class="col-sm-1 package-icon">
+            <img src="@(Model.IconUrl ?? Url.Content("~/_content/BaGest.Web/images/default-package-icon-256x256.png"))"
+                 class="img-fluid"
+                 onerror="this.src='@Url.Content("~/_content/BaGest.Web/images/default-package-icon-256x256.png")'"
+                 alt="The package icon" />
+        </aside>
+
+        <article class="col-sm-8 package-details-main">
+            <div class="package-title">
+                <h1>
+                    @Model.Package.Id
+
+                    <small class="text-nowrap">@Model.Package.NormalizedVersionString</small>
+                </h1>
+            </div>
+
+            @{
+                ExpandableSection("License", "bi-award", expanded: true,
+                    @<div>
+                       @Model.ParsedLicenseFile
+                    </div>);
+            }
+
+        </article>
+
+        <aside class="col-sm-3 package-details-info">
+            <div>
+                <h2>Info</h2>
+
+                <ul class="list-unstyled icon-list">
+                    <li>
+                        <i class="bi bi-clock-history" aria-hidden="true"></i>
+                        Last updated @Model.LastUpdated.Humanize()
+                    </li>
+
+                    @if (Model.Package.ProjectUrlString != null)
+                    {
+                        <li>
+                            <i class="bi bi-globe" aria-hidden="true"></i>
+                            <a href="@Model.Package.ProjectUrlString">Project URL</a>
+                        </li>
+                    }
+
+                    @if (Model.Package.RepositoryUrlString != null)
+                    {
+                        <li>
+                            <svg class="icon" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" />
+                            </svg>
+                            <a href="@Model.Package.RepositoryUrlString">Source code</a>
+                        </li>
+                    }
+
+                    @if (Model.LicenseExpressionUrl != null)
+                    {
+                        <li>
+                            <i class="bi bi-award" aria-hidden="true"></i>
+                            <a href="@Model.LicenseExpressionUrl">
+                                @Model.Package.LicenseExpression
+                            </a>
+                        </li>
+                    }
+                    else if (Model.LicenseFileUrl != null)
+                    {
+                        <li>
+                            <i class="bi bi-award" aria-hidden="true"></i>
+                             <a href="@Model.LicenseFileUrl">
+                                @Model.Package.LicenseFile
+                            </a>
+                        </li>
+                    }
+                    else if (Model.LicenseUrl != null)
+                    {
+                        <li>
+                            <i class="bi bi-award" aria-hidden="true"></i>
+                            <a href="@Model.LicenseUrl" target="_blank" rel="noopener noreferrer">
+                                License
+                            </a>
+                        </li>
+                    }
+
+                    <li>
+                        <i class="bi bi-cloud-download" aria-hidden="true"></i>
+                        <a href="@Model.PackageDownloadUrl">Download package</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <h2>Statistics</h2>
+
+                <ul class="list-unstyled icon-list">
+                    <li>
+                        <i class="bi bi-download" aria-hidden="true"></i>
+                        @Model.TotalDownloads.ToString("N0") total downloads
+                    </li>
+
+                    <li>
+                        <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i>
+                        @Model.Package.Downloads.ToString("N0") downloads of current version
+                    </li>
+                </ul>
+            </div>
+
+            @if (Model.Package.Authors.Any())
+            {
+                <div>
+                    <h2>Authors</h2>
+
+                    <p>@string.Join(", ", Model.Package.Authors)</p>
+                </div>
+            }
+
+            @if (Model.Package.Tags.Any())
+            {
+                <div>
+                    <h2>Tags</h2>
+
+                    <p>
+                        @foreach(var tag in Model.Package.Tags)
+                        {
+                            <span class="tag">@tag</span>
+                        }
+                    </p>
+                </div>
+            }
+        </aside>
+    </div>
+}
+
+@functions {
+
+    private const int DefaultVisibleVersions = 5;
+
+    private void ExpandableSection(string title, string icon, bool expanded, Func<object, IHtmlContent> template)
+    {
+        <div class="expandable-section" x-data="{ expanded: @Json.Serialize(expanded) }">
+            <h2>
+                <button type="button" class="link-button" @@click="expanded = !expanded">
+                    <i class="bi" x-bind:class="{ 'bi-chevron-down': expanded, 'bi-chevron-right': !expanded }" aria-hidden="true"></i>
+                    <span>
+                        @if (!string.IsNullOrWhiteSpace(icon))
+                        {
+                            <i class="bi @icon" aria-hidden="true"></i>
+                        }
+                        @title
+                    </span>
+                </button>
+            </h2>
+
+        <div x-show="expanded">@template(null)</div>
+        </div>
+    }
+}

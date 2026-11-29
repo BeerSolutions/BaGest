@@ -68,8 +68,13 @@ public class PackageModel : PageModel
 
     public HtmlString ParsedReleaseNotes { get; private set; }
 
+    public HtmlString ParsedLicenseFile { get; private set; }
+
     public string IconUrl { get; private set; }
+    public string LicenseExpressionUrl { get; private set; }
+    public string LicenseFileUrl { get; private set; }
     public string LicenseUrl { get; private set; }
+    
     public string PackageDownloadUrl { get; private set; }
 
     public async Task OnGetAsync(string id, string version, CancellationToken cancellationToken)
@@ -121,7 +126,17 @@ public class PackageModel : PageModel
         IconUrl = Package.HasEmbeddedIcon
             ? _url.GetPackageIconDownloadUrl(Package.Id, packageVersion)
             : Package.IconUrlString;
+
+        if(!string.IsNullOrWhiteSpace(Package.LicenseExpression)) {
+            LicenseExpressionUrl = $"https://licenses.nuget.org/{Uri.EscapeDataString(Package.LicenseExpression)}";
+        }
+        if(!string.IsNullOrWhiteSpace(Package.LicenseFile))
+        {
+            LicenseFileUrl = _url.GetPackageLicenseDownloadUrl(Package.Id, packageVersion);
+            ParsedLicenseFile = await GetLicenseHtmlStringOrNullAsync(Package.Id, packageVersion, cancellationToken);
+        }
         LicenseUrl = Package.LicenseUrlString;
+        
         PackageDownloadUrl = _url.GetPackageDownloadUrl(Package.Id, packageVersion);
     }
 
@@ -258,6 +273,22 @@ public class PackageModel : PageModel
 
         var readmeHtml = Markdown.ToHtml(readme, MarkdownPipeline);
         return new HtmlString(readmeHtml);
+    }
+
+    private async Task<HtmlString> GetLicenseHtmlStringOrNullAsync(
+        string packageId,
+        NuGetVersion packageVersion,
+        CancellationToken cancellationToken)
+    {
+        await using var licenseStream = await _content.GetPackageLicenseStreamOrNullAsync(packageId, packageVersion, cancellationToken);
+        if (licenseStream == null) return null;
+
+        using var reader = new StreamReader(licenseStream);
+        var license = await reader.ReadToEndAsync(cancellationToken);
+
+        var licenseHtml = Markdown.ToHtml(license, MarkdownPipeline);
+
+        return new HtmlString(licenseHtml);
     }
 
     private HtmlString ParseReleaseNotes()

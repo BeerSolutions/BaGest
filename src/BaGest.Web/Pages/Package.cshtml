@@ -260,11 +260,29 @@ else
                         </li>
                     }
 
-                    @if (Model.LicenseUrl != null)
+                    @if (Model.LicenseExpressionUrl != null)
                     {
                         <li>
                             <i class="bi bi-award" aria-hidden="true"></i>
-                            <a href="@Model.LicenseUrl">License</a>
+                            <a href="@Model.LicenseExpressionUrl">
+                                @Model.Package.LicenseExpression
+                            </a>
+                        </li>
+                    }
+                    else if (Model.LicenseFileUrl != null)
+                    {
+                        <li>
+                            <i class="bi bi-award" aria-hidden="true"></i>
+                            <a asp-page="PackageLicense" asp-route-id="@Model.Package.Id" asp-route-version="@Model.Package.Version">License Info</a>
+                        </li>
+                    }
+                    else if (Model.LicenseUrl != null)
+                    {
+                        <li>
+                            <i class="bi bi-award" aria-hidden="true"></i>
+                            <a href="@Model.LicenseUrl" target="_blank" rel="noopener noreferrer">
+                                License
+                            </a>
                         </li>
                     }
 
