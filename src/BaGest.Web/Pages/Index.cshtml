@@ -107,7 +107,7 @@ else
             <div class="card-body">
                 <div class="d-flex">
                     <div class="me-3 d-none d-md-block" style="flex-shrink: 0;">
-                        <img src="@package.IconUrl"
+                        <img src="@(package.IconUrl ?? Url.Content("~/_content/BaGest.Web/images/default-package-icon-256x256.png"))"
                             class="img-fluid rounded"
                             style="width: 64px; height: 64px; object-fit: contain;"
                             onerror="this.src='@Url.Content("~/_content/BaGest.Web/images/default-package-icon-256x256.png")'"

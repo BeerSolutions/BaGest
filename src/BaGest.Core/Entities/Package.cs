@@ -93,10 +93,10 @@ public class Package
     public string OriginalVersionString { get; set; }
 
 
-    public string IconUrlString => IconUrl?.AbsoluteUri ?? string.Empty;
-    public string LicenseUrlString => LicenseUrl?.AbsoluteUri ?? string.Empty;
-    public string ProjectUrlString => ProjectUrl?.AbsoluteUri ?? string.Empty;
-    public string RepositoryUrlString => RepositoryUrl?.AbsoluteUri ?? string.Empty;
+    public string IconUrlString => IconUrl?.AbsoluteUri ?? null;
+    public string LicenseUrlString => LicenseUrl?.AbsoluteUri ?? null;
+    public string ProjectUrlString => ProjectUrl?.AbsoluteUri ?? null;
+    public string RepositoryUrlString => RepositoryUrl?.AbsoluteUri ?? null;
 
     /// <summary>
     /// Whether this package version is deprecated.
