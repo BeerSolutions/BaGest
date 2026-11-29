@@ -1,0 +1,139 @@
+name: Close stale failing pull requests
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only log what would be closed'
+        type: boolean
+        default: true
+      days:
+        description: 'Days without activity before a failing pull request is closed'
+        type: string
+        default: '14'
+
+permissions:
+  contents: read
+  checks: read
+  statuses: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: close-stale-failing-prs
+  cancel-in-progress: false
+
+jobs:
+  close:
+    name: Close stale failing pull requests
+    if: github.repository == 'BeerSolutions/BaGest'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Close stale failing pull requests
+        uses: actions/github-script@v9
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_DAYS: ${{ inputs.days }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const manual = process.env.EVENT_NAME === 'workflow_dispatch';
+            const dryRun = manual && process.env.INPUT_DRY_RUN !== 'false';
+            const rawDays = manual ? (process.env.INPUT_DAYS || '14').trim() : '14';
+            if (!/^\d+$/.test(rawDays)) {
+              core.setFailed(`Invalid days value: ${process.env.INPUT_DAYS}`);
+              return;
+            }
+            const days = Number(rawDays);
+
+            const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+            const trusted = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+            const failedConclusions = new Set(['failure', 'timed_out']);
+            const guide = `https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md#pull-requests`;
+            const comment =
+              `Closing this pull request because its CI checks have been failing with no activity for ${days} days. ` +
+              `See [CONTRIBUTING.md](${guide}). Once the checks pass, push a fix and ask a maintainer to reopen it, or open a new pull request.`;
+
+            const hasFailingChecks = async (sha) => {
+              const runs = await github.paginate(github.rest.checks.listForRef, {
+                owner, repo, ref: sha, per_page: 100,
+              });
+              if (runs.some((run) => failedConclusions.has(run.conclusion))) {
+                return true;
+              }
+              const { data } = await github.rest.repos.getCombinedStatusForRef({
+                owner, repo, ref: sha,
+              });
+              return data.state === 'failure' || data.state === 'error';
+            };
+
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: 'open', per_page: 100,
+            });
+
+            core.info(`Mode: ${dryRun ? 'dry run' : 'live'}, threshold: ${days} days, open pull requests: ${pulls.length}`);
+
+            const rows = [];
+            for (const pr of pulls) {
+              const decide = async () => {
+                if (pr.head.repo?.id === pr.base.repo.id) {
+                  return ['skip', 'head branch is in this repository'];
+                }
+                if (trusted.has(pr.author_association)) {
+                  return ['skip', `author association is ${pr.author_association}`];
+                }
+                if (pr.labels.some((label) => label.name === 'keep-open')) {
+                  return ['skip', 'labeled keep-open'];
+                }
+                if (!(await hasFailingChecks(pr.head.sha))) {
+                  return ['skip', 'no failing checks on head commit'];
+                }
+                if (Date.parse(pr.updated_at) >= cutoff) {
+                  return ['skip', `failing checks, but updated ${pr.updated_at}, within ${days} days`];
+                }
+                return ['close', `failing checks and no activity since ${pr.updated_at}`];
+              };
+
+              let action;
+              let reason;
+              try {
+                [action, reason] = await decide();
+                if (action === 'close' && !dryRun) {
+                  await github.rest.pulls.update({
+                    owner, repo, pull_number: pr.number, state: 'closed',
+                  });
+                  try {
+                    await github.rest.issues.createComment({
+                      owner, repo, issue_number: pr.number, body: comment,
+                    });
+                  } catch (error) {
+                    core.warning(`#${pr.number}: closed, but commenting failed: ${error.message}`);
+                  }
+                }
+              } catch (error) {
+                action = 'error';
+                reason = error.message;
+                core.warning(`#${pr.number}: ${reason}`);
+              }
+
+              const label = action === 'close' && dryRun ? 'would close' : action === 'close' ? 'closed' : action;
+              core.info(`#${pr.number}: ${label} (${reason})`);
+              rows.push([`#${pr.number}`, label, reason]);
+            }
+
+            await core.summary
+              .addHeading('Stale failing pull requests', 2)
+              .addRaw(`Mode: **${dryRun ? 'dry run' : 'live'}**, threshold: **${days} days**\n\n`, true)
+              .addTable([
+                [{ data: 'Pull request', header: true }, { data: 'Decision', header: true }, { data: 'Reason', header: true }],
+                ...rows,
+              ])
+              .write();
+
+            if (rows.some(([, label]) => label === 'error')) {
+              core.setFailed('Some pull requests could not be processed.');
+            }
