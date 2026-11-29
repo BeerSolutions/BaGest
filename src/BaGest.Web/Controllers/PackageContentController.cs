@@ -93,6 +93,7 @@ public class PackageContentController : Controller
         return File(readmeStream, "text/markdown");
     }
 
+    [AllowAnonymous]
     public async Task<IActionResult> DownloadIconAsync(string id, string version, CancellationToken cancellationToken)
     {
         if (!NuGetVersion.TryParse(version, out var nugetVersion))
