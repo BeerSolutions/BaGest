@@ -20,6 +20,7 @@ public interface IPackageStorageService
     /// <param name="nuspecStream">The package's nuspec stream.</param>
     /// <param name="readmeStream">The package's readme stream, or null if none.</param>
     /// <param name="iconStream">The package's icon stream, or null if none.</param>
+    /// <param name="licenseStream">The package's license stream, or null if none.</param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task SavePackageContentAsync(
@@ -28,6 +29,7 @@ public interface IPackageStorageService
         Stream nuspecStream,
         Stream readmeStream,
         Stream iconStream,
+        Stream licenseStream,
         CancellationToken cancellationToken);
 
     /// <summary>

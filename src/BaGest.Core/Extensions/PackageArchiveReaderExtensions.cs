@@ -43,11 +43,21 @@ public static class PackageArchiveReaderExtensions
             cancellationToken);
     }
 
+    public static async Task<Stream> GetLicenseAsync(
+        this PackageArchiveReader package,
+        CancellationToken cancellationToken)
+    {
+        return await package.GetStreamAsync(
+            PathUtility.StripLeadingDirectorySeparators(package.NuspecReader.GetLicenseMetadata().License),
+            cancellationToken);
+    }
+
     public static Package GetPackageMetadata(this PackageArchiveReader packageReader)
     {
         var nuspec = packageReader.NuspecReader;
 
         (var repositoryUri, var repositoryType) = GetRepositoryMetadata(nuspec);
+        var licenseMetadata = nuspec.GetLicenseMetadata();
 
         return new Package
         {
@@ -69,6 +79,8 @@ public static class PackageArchiveReaderExtensions
             Title = nuspec.GetTitle(),
             IconUrl = ParseUri(nuspec.GetIconUrl()),
             LicenseUrl = ParseUri(nuspec.GetLicenseUrl()),
+            LicenseExpression = licenseMetadata?.Type == LicenseType.Expression ? licenseMetadata.License: null,
+            LicenseFile = licenseMetadata?.Type == LicenseType.File ? licenseMetadata.License : null,
             ProjectUrl = ParseUri(nuspec.GetProjectUrl()),
             RepositoryUrl = repositoryUri,
             RepositoryType = repositoryType,
