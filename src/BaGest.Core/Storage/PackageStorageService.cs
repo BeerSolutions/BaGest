@@ -34,6 +34,7 @@ public class PackageStorageService : IPackageStorageService
         Stream nuspecStream,
         Stream readmeStream,
         Stream iconStream,
+        Stream licenseStream,
         CancellationToken cancellationToken = default)
     {
         package = package ?? throw new ArgumentNullException(nameof(package));
@@ -47,6 +48,7 @@ public class PackageStorageService : IPackageStorageService
         var nuspecPath = NuspecPath(lowercasedId, lowercasedNormalizedVersion);
         var readmePath = ReadmePath(lowercasedId, lowercasedNormalizedVersion);
         var iconPath = IconPath(lowercasedId, lowercasedNormalizedVersion);
+        var licensePath = LicensePath(lowercasedId, lowercasedNormalizedVersion);
 
         _logger.LogInformation(
             "Storing package {PackageId} {PackageVersion} at {Path}...",
@@ -127,6 +129,28 @@ public class PackageStorageService : IPackageStorageService
                     iconPath);
 
                 throw new PackageStorageConflictException(lowercasedId, lowercasedNormalizedVersion, iconPath);
+            }
+        }
+        
+        // Store the package's license file, if one exists.
+        if (licenseStream != null)
+        {
+            _logger.LogInformation(
+                "Storing package {PackageId} {PackageVersion} License at {Path}...",
+                lowercasedId,
+                lowercasedNormalizedVersion,
+                licensePath);
+
+            result = await _storage.PutAsync(licensePath, licenseStream, IconContentType, cancellationToken);
+            if (result == StoragePutResult.Conflict)
+            {
+                _logger.LogWarning(
+                    "Could not store package {PackageId} {PackageVersion} license at {Path} due to conflict",
+                    lowercasedId,
+                    lowercasedNormalizedVersion,
+                    licensePath);
+
+                throw new PackageStorageConflictException(lowercasedId, lowercasedNormalizedVersion, licensePath);
             }
         }
 
@@ -235,4 +259,14 @@ public class PackageStorageService : IPackageStorageService
             lowercasedNormalizedVersion,
             "icon");
     }
+
+    private string LicensePath(string lowercasedId, string lowercasedNormalizedVersion)
+    {
+        return Path.Combine(
+            PackagesPathPrefix,
+            lowercasedId,
+            lowercasedNormalizedVersion,
+            "license");
+    }
+
 }

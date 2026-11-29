@@ -48,7 +48,11 @@ public class Package
     public string Title { get; set; }
 
     public Uri IconUrl { get; set; }
+    // Legacy V2
     public Uri LicenseUrl { get; set; }
+    // Since NuGet 4.9
+    public string LicenseExpression { get; set; }
+    public string LicenseFile { get; set; }
     public Uri ProjectUrl { get; set; }
 
     public Uri RepositoryUrl { get; set; }
