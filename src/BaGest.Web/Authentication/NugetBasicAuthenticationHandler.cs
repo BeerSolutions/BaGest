@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -90,7 +92,8 @@ public class NugetBasicAuthenticationHandler : AuthenticationHandler<Authenticat
         return bagestOptions.Value.Authentication is null ||
             bagestOptions.Value.Authentication.Credentials is null ||
             bagestOptions.Value.Authentication.Credentials.Length == 0 ||
-            bagestOptions.Value.Authentication.Credentials.All(a => string.IsNullOrWhiteSpace(a.Username) && string.IsNullOrWhiteSpace(a.Password));
+            bagestOptions.Value.Authentication.Credentials.All(a => string.IsNullOrWhiteSpace(a.Username) && string.IsNullOrWhiteSpace(a.Password)) ||
+            Context.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() != null;
     }
 
     private bool ValidateCredentials(string username, string password)
