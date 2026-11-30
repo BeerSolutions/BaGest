@@ -44,6 +44,8 @@ For more information, please refer to the [documentation].
 
 We welcome contributions! Check out the [Contributing Guide](CONTRIBUTING.md) to get started.
 
+If BaGest is useful to you, consider [sponsoring its development](https://github.com/sponsors/Smyrcu).
+
 ## 🔄 Migrating from BaGetter
 
 * Configuration keys and environment variables (`Database__*`, `Storage__*`, `ApiKey`, ...) are unchanged.
